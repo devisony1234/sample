@@ -1,0 +1,62 @@
+pipeline {
+    // Run the pipeline on any available Jenkins agent
+    agent any
+
+    // Optional: Define environment variables available across all stages
+    environment {
+        APP_NAME = 'my-application'
+        ENVIRONMENT = 'production'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                echo "Checking out source code for ${APP_NAME}..."
+                // Automatically pulls code from the configured SCM repository
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Building the application...'
+                // Replace with your project's build command (e.g., mvn clean package, npm run build)
+                sh 'echo "Running build step..."'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Running automated tests...'
+                // Replace with your test command (e.g., pytest, npm test, go test ./...)
+                sh 'echo "Running test suite..."'
+            }
+        }
+
+        stage('Deploy') {
+            // Optional: Only deploy when building the main branch
+            when {
+                branch 'main'
+            }
+            steps {
+                echo "Deploying ${APP_NAME} to ${ENVIRONMENT}..."
+                // Replace with your deployment script or Docker commands
+                sh 'echo "Deployment complete!"'
+            }
+        }
+    }
+
+    // Actions to run after all stages finish
+    post {
+        success {
+            echo 'Pipeline finished successfully!'
+        }
+        failure {
+            echo 'Pipeline failed. Check the console logs for details.'
+        }
+        always {
+            // Clean up workspace files after the build completes
+            cleanWs()
+        }
+    }
+}
